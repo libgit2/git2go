@@ -232,10 +232,11 @@ type credentialSSHCustomData struct {
 }
 
 //export credentialSSHCustomFree
-func credentialSSHCustomFree(cred *C.git_credential_ssh_custom) {
-	if cred == nil {
+func credentialSSHCustomFree(parent *C.git_credential) {
+	if parent == nil {
 		return
 	}
+	cred := (*C.git_credential_ssh_custom)(unsafe.Pointer(parent))
 
 	C.free(unsafe.Pointer(cred.username))
 	C.free(unsafe.Pointer(cred.publickey))

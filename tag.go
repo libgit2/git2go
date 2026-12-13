@@ -2,6 +2,7 @@ package git
 
 /*
 #include <git2.h>
+#include "cgo_const.h"
 
 extern int _go_git_tag_foreach(git_repository *repo, void *payload);
 */
@@ -205,7 +206,7 @@ type tagForeachCallbackData struct {
 }
 
 //export tagForeachCallback
-func tagForeachCallback(name *C.char, id *C.git_oid, handle unsafe.Pointer) C.int {
+func tagForeachCallback(name *C.const_char, id *C.git_oid, handle unsafe.Pointer) C.int {
 	payload := pointerHandles.Get(handle)
 	data, ok := payload.(*tagForeachCallbackData)
 	if !ok {

@@ -57,8 +57,13 @@
 //   // wrapper.c
 //   int _go_git_my_function(..., void *payload)
 //   {
-//     return git_my_function(..., (git_foo_cb)&fooCallback, payload);
+//     return git_my_function(..., fooCallback, payload);
 //   }
+//
+//   Do not cast the function pointer, since calling through a mismatched type
+//   is undefined behavior. Instead, make the exported prototype match the
+//   libgit2 callback type, using the typedefs in cgo_const.h (e.g.
+//   *C.const_char) for const-qualified pointer parameters.
 //
 // * Additionally, if the same callback can be invoked from multiple functions or
 //   from different stacks (e.g. when passing the callback to an object), the
@@ -112,8 +117,8 @@ static int set_callback_error(char *error_message, int ret)
 
 void _go_git_populate_apply_callbacks(git_apply_options *options)
 {
-	options->delta_cb = (git_apply_delta_cb)&deltaApplyCallback;
-	options->hunk_cb = (git_apply_hunk_cb)&hunkApplyCallback;
+	options->delta_cb = deltaApplyCallback;
+	options->hunk_cb = hunkApplyCallback;
 }
 
 static int commit_create_callback(
@@ -150,33 +155,33 @@ void _go_git_populate_rebase_callbacks(git_rebase_options *opts)
 
 void _go_git_populate_clone_callbacks(git_clone_options *opts)
 {
-	opts->remote_cb = (git_remote_create_cb)&remoteCreateCallback;
+	opts->remote_cb = remoteCreateCallback;
 }
 
 void _go_git_populate_checkout_callbacks(git_checkout_options *opts)
 {
-	opts->notify_cb = (git_checkout_notify_cb)&checkoutNotifyCallback;
-	opts->progress_cb = (git_checkout_progress_cb)&checkoutProgressCallback;
+	opts->notify_cb = checkoutNotifyCallback;
+	opts->progress_cb = checkoutProgressCallback;
 }
 
 int _go_git_visit_submodule(git_repository *repo, void *fct)
 {
-	return git_submodule_foreach(repo, (git_submodule_cb)&submoduleCallback, fct);
+	return git_submodule_foreach(repo, submoduleCallback, fct);
 }
 
 int _go_git_treewalk(git_tree *tree, git_treewalk_mode mode, void *ptr)
 {
-	return git_tree_walk(tree, mode, (git_treewalk_cb)&treeWalkCallback, ptr);
+	return git_tree_walk(tree, mode, treeWalkCallback, ptr);
 }
 
 int _go_git_packbuilder_foreach(git_packbuilder *pb, void *payload)
 {
-	return git_packbuilder_foreach(pb, (git_packbuilder_foreach_cb)&packbuilderForEachCallback, payload);
+	return git_packbuilder_foreach(pb, packbuilderForEachCallback, payload);
 }
 
 int _go_git_odb_foreach(git_odb *db, void *payload)
 {
-	return git_odb_foreach(db, (git_odb_foreach_cb)&odbForEachCallback, payload);
+	return git_odb_foreach(db, odbForEachCallback, payload);
 }
 
 void _go_git_odb_backend_free(git_odb_backend *backend)
@@ -200,11 +205,11 @@ int _go_git_diff_foreach(git_diff *diff, int eachFile, int eachHunk, int eachLin
 	git_diff_line_cb lcb = NULL;
 
 	if (eachFile)
-		fcb = (git_diff_file_cb)&diffForEachFileCallback;
+		fcb = diffForEachFileCallback;
 	if (eachHunk)
-		hcb = (git_diff_hunk_cb)&diffForEachHunkCallback;
+		hcb = diffForEachHunkCallback;
 	if (eachLine)
-		lcb = (git_diff_line_cb)&diffForEachLineCallback;
+		lcb = diffForEachLineCallback;
 
 	return git_diff_foreach(diff, fcb, NULL, hcb, lcb, payload);
 }
@@ -225,18 +230,18 @@ int _go_git_diff_blobs(
 	git_diff_line_cb lcb = NULL;
 
 	if (eachFile)
-		fcb = (git_diff_file_cb)&diffForEachFileCallback;
+		fcb = diffForEachFileCallback;
 	if (eachHunk)
-		hcb = (git_diff_hunk_cb)&diffForEachHunkCallback;
+		hcb = diffForEachHunkCallback;
 	if (eachLine)
-		lcb = (git_diff_line_cb)&diffForEachLineCallback;
+		lcb = diffForEachLineCallback;
 
 	return git_diff_blobs(old, old_path, new, new_path, opts, fcb, NULL, hcb, lcb, payload);
 }
 
 void _go_git_setup_diff_notify_callbacks(git_diff_options *opts)
 {
-	opts->notify_cb = (git_diff_notify_cb)&diffNotifyCallback;
+	opts->notify_cb = diffNotifyCallback;
 }
 
 static int sideband_progress_callback(const char *str, int len, void *payload)
@@ -366,25 +371,25 @@ void _go_git_populate_remote_callbacks(git_remote_callbacks *callbacks)
 
 int _go_git_index_add_all(git_index *index, const git_strarray *pathspec, unsigned int flags, void *callback)
 {
-	git_index_matched_path_cb cb = callback ? (git_index_matched_path_cb)&indexMatchedPathCallback : NULL;
+	git_index_matched_path_cb cb = callback ? indexMatchedPathCallback : NULL;
 	return git_index_add_all(index, pathspec, flags, cb, callback);
 }
 
 int _go_git_index_update_all(git_index *index, const git_strarray *pathspec, void *callback)
 {
-	git_index_matched_path_cb cb = callback ? (git_index_matched_path_cb)&indexMatchedPathCallback : NULL;
+	git_index_matched_path_cb cb = callback ? indexMatchedPathCallback : NULL;
 	return git_index_update_all(index, pathspec, cb, callback);
 }
 
 int _go_git_index_remove_all(git_index *index, const git_strarray *pathspec, void *callback)
 {
-	git_index_matched_path_cb cb = callback ? (git_index_matched_path_cb)&indexMatchedPathCallback : NULL;
+	git_index_matched_path_cb cb = callback ? indexMatchedPathCallback : NULL;
 	return git_index_remove_all(index, pathspec, cb, callback);
 }
 
 int _go_git_tag_foreach(git_repository *repo, void *payload)
 {
-	return git_tag_foreach(repo, (git_tag_foreach_cb)&tagForeachCallback, payload);
+	return git_tag_foreach(repo, tagForeachCallback, payload);
 }
 
 int _go_git_merge_file(
@@ -427,12 +432,12 @@ int _go_git_merge_file(
 
 void _go_git_populate_stash_apply_callbacks(git_stash_apply_options *opts)
 {
-	opts->progress_cb = (git_stash_apply_progress_cb)&stashApplyProgressCallback;
+	opts->progress_cb = stashApplyProgressCallback;
 }
 
 int _go_git_stash_foreach(git_repository *repo, void *payload)
 {
-	return git_stash_foreach(repo, (git_stash_cb)&stashForeachCallback, payload);
+	return git_stash_foreach(repo, stashForeachCallback, payload);
 }
 
 int _go_git_writestream_write(git_writestream *stream, const char *buffer, size_t len)
@@ -474,7 +479,7 @@ static int credential_ssh_sign_callback(
 
 void _go_git_populate_credential_ssh_custom(git_credential_ssh_custom *cred)
 {
-	cred->parent.free = (void (*)(git_credential *))credentialSSHCustomFree;
+	cred->parent.free = credentialSSHCustomFree;
 	cred->sign_callback = credential_ssh_sign_callback;
 }
 

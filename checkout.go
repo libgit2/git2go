@@ -2,6 +2,7 @@ package git
 
 /*
 #include <git2.h>
+#include "cgo_const.h"
 
 extern void _go_git_populate_checkout_callbacks(git_checkout_options *opts);
 */
@@ -94,8 +95,9 @@ type checkoutCallbackData struct {
 //export checkoutNotifyCallback
 func checkoutNotifyCallback(
 	why C.git_checkout_notify_t,
-	cpath *C.char,
-	cbaseline, ctarget, cworkdir, handle unsafe.Pointer,
+	cpath *C.const_char,
+	cbaseline, ctarget, cworkdir *C.const_git_diff_file,
+	handle unsafe.Pointer,
 ) C.int {
 	if handle == nil {
 		return C.int(ErrorCodeOK)
@@ -125,7 +127,7 @@ func checkoutNotifyCallback(
 
 //export checkoutProgressCallback
 func checkoutProgressCallback(
-	path *C.char,
+	path *C.const_char,
 	completed_steps, total_steps C.size_t,
 	handle unsafe.Pointer,
 ) {
