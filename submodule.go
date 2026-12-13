@@ -2,6 +2,7 @@ package git
 
 /*
 #include <git2.h>
+#include "cgo_const.h"
 
 extern int _go_git_visit_submodule(git_repository *repo, void *fct);
 */
@@ -117,7 +118,7 @@ type submoduleCallbackData struct {
 }
 
 //export submoduleCallback
-func submoduleCallback(csub unsafe.Pointer, name *C.char, handle unsafe.Pointer) C.int {
+func submoduleCallback(csub *C.git_submodule, name *C.const_char, handle unsafe.Pointer) C.int {
 	sub := &Submodule{ptr: (*C.git_submodule)(csub)}
 
 	data, ok := pointerHandles.Get(handle).(submoduleCallbackData)

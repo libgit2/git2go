@@ -2,6 +2,7 @@ package git
 
 /*
 #include <git2.h>
+#include "cgo_const.h"
 
 extern int _go_git_index_add_all(git_index*, const git_strarray*, unsigned int, void*);
 extern int _go_git_index_update_all(git_index*, const git_strarray*, void*);
@@ -336,7 +337,7 @@ func (v *Index) RemoveAll(pathspecs []string, callback IndexMatchedPathCallback)
 }
 
 //export indexMatchedPathCallback
-func indexMatchedPathCallback(cPath, cMatchedPathspec *C.char, payload unsafe.Pointer) C.int {
+func indexMatchedPathCallback(cPath, cMatchedPathspec *C.const_char, payload unsafe.Pointer) C.int {
 	data, ok := pointerHandles.Get(payload).(*indexMatchedPathCallbackData)
 	if !ok {
 		panic("invalid matched path callback")

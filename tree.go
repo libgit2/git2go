@@ -2,6 +2,7 @@ package git
 
 /*
 #include <git2.h>
+#include "cgo_const.h"
 
 extern int _go_git_treewalk(git_tree *tree, git_treewalk_mode mode, void *ptr);
 */
@@ -128,7 +129,7 @@ type treeWalkCallbackData struct {
 }
 
 //export treeWalkCallback
-func treeWalkCallback(_root *C.char, entry *C.git_tree_entry, ptr unsafe.Pointer) C.int {
+func treeWalkCallback(_root *C.const_char, entry *C.const_git_tree_entry, ptr unsafe.Pointer) C.int {
 	data, ok := pointerHandles.Get(ptr).(*treeWalkCallbackData)
 	if !ok {
 		panic("invalid treewalk callback")

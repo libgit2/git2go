@@ -2,6 +2,7 @@ package git
 
 /*
 #include <git2.h>
+#include "cgo_const.h"
 
 extern void _go_git_populate_stash_apply_callbacks(git_stash_apply_options *opts);
 extern int _go_git_stash_foreach(git_repository *repo, void *payload);
@@ -246,7 +247,7 @@ type stashCallbackData struct {
 }
 
 //export stashForeachCallback
-func stashForeachCallback(index C.size_t, message *C.char, id *C.git_oid, handle unsafe.Pointer) C.int {
+func stashForeachCallback(index C.size_t, message *C.const_char, id *C.const_git_oid, handle unsafe.Pointer) C.int {
 	payload := pointerHandles.Get(handle)
 	data, ok := payload.(*stashCallbackData)
 	if !ok {

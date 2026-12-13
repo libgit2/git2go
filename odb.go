@@ -2,6 +2,7 @@ package git
 
 /*
 #include <git2.h>
+#include "cgo_const.h"
 
 extern int git_odb_backend_one_pack(git_odb_backend **out, const char *index_file);
 extern int git_odb_backend_loose(git_odb_backend **out, const char *objects_dir, int compression_level, int do_fsync, unsigned int dir_mode, unsigned int file_mode);
@@ -209,7 +210,7 @@ type odbForEachCallbackData struct {
 }
 
 //export odbForEachCallback
-func odbForEachCallback(id *C.git_oid, handle unsafe.Pointer) C.int {
+func odbForEachCallback(id *C.const_git_oid, handle unsafe.Pointer) C.int {
 	data, ok := pointerHandles.Get(handle).(*odbForEachCallbackData)
 	if !ok {
 		panic("could not retrieve handle")

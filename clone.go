@@ -2,6 +2,7 @@ package git
 
 /*
 #include <git2.h>
+#include "cgo_const.h"
 
 extern void _go_git_populate_clone_callbacks(git_clone_options *opts);
 */
@@ -56,7 +57,7 @@ func Clone(url string, path string, options *CloneOptions) (*Repository, error) 
 func remoteCreateCallback(
 	out **C.git_remote,
 	crepo *C.git_repository,
-	cname, curl *C.char,
+	cname, curl *C.const_char,
 	handle unsafe.Pointer,
 ) C.int {
 	name := C.GoString(cname)
